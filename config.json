@@ -1,0 +1,22 @@
+{
+	"version" : "1.0.0",
+	"author" : "Chris1231",
+
+	"name" :  {
+		"en" : "Engine Patch",
+		"de" : "Engine-Patch"
+	},
+	"description" : {
+		"en" : "Base mod for other mods: lets them change engine values (e.g. ground transitions, inventory sizes) in memory while the game starts. The game exe is not changed. Does nothing on its own.",
+		"de" : "Basis-Mod für andere Mods: Erlaubt ihnen, Engine-Werte (z. B. Bodenübergänge, Inventargrößen) beim Spielstart im Speicher zu ändern. Die Exe des Spiels wird nicht verändert. Bewirkt allein nichts."
+	},
+
+	"messages" : [
+		{
+			"content" :  {
+				"en" : "Linux/Wine: the game has to load the included dsound.dll, set WINEDLLOVERRIDES=\"dsound=n,b\" (Lutris/Steam: launch options). Windows: some antivirus programs may warn about the new DLL.",
+				"de" : "Linux/Wine: Das Spiel muss die mitgelieferte dsound.dll laden, WINEDLLOVERRIDES=\"dsound=n,b\" setzen (Lutris/Steam: Startoptionen). Windows: Manche Antivirenprogramme warnen eventuell vor der neuen DLL."
+			}
+		}
+	]
+}

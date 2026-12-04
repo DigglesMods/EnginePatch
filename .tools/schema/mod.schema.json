@@ -1,0 +1,61 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://raw.githubusercontent.com/DigglesMods/EnginePatch/HEAD/.tools/schema/mod.schema.json",
+	"title": "EnginePatch mod file",
+	"description": "EnginePatch/mods/<ModFolderName>.json: engine values a mod wants (format 1).",
+	"type": "object",
+	"required": [
+		"format"
+	],
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"format": {
+			"const": 1
+		},
+		"description": {
+			"type": "string"
+		},
+		"require": {
+			"type": "array",
+			"description": "Features this file needs; an EnginePatch that does not know one of them skips the whole file. Known since 1.0.0: values, catalog (own catalog entries), occurrence, builds.",
+			"items": {
+				"type": "string",
+				"examples": [
+					"values",
+					"catalog",
+					"occurrence",
+					"builds"
+				]
+			},
+			"uniqueItems": true
+		},
+		"values": {
+			"type": "object",
+			"description": "id -> new value. Whole numbers as number or text (decimal or 0x hex; \"$print:VARIABLE\" of the mod manager must be in quotes), text for cstring values.",
+			"additionalProperties": {
+				"type": [
+					"integer",
+					"string"
+				]
+			}
+		},
+		"catalog": {
+			"type": "array",
+			"description": "Own catalog entries (same format as catalog.json). Needs \"require\": [\"catalog\"].",
+			"items": {
+				"$ref": "catalog.schema.json#/definitions/entry"
+			}
+		},
+		"hooks": {
+			"description": "Reserved for a later version."
+		},
+		"tclCommands": {
+			"description": "Reserved for a later version."
+		},
+		"calls": {
+			"description": "Reserved for a later version."
+		}
+	}
+}

@@ -1,0 +1,14 @@
+LIBRARY dsound
+EXPORTS
+    DirectSoundCreate            = proxy_DirectSoundCreate@12            @1
+    DirectSoundEnumerateA        = proxy_DirectSoundEnumerateA@8         @2
+    DirectSoundEnumerateW        = proxy_DirectSoundEnumerateW@8         @3
+    DllCanUnloadNow              = proxy_DllCanUnloadNow@0               @4 PRIVATE
+    DllGetClassObject            = proxy_DllGetClassObject@12            @5 PRIVATE
+    DirectSoundCaptureCreate     = proxy_DirectSoundCaptureCreate@12     @6
+    DirectSoundCaptureEnumerateA = proxy_DirectSoundCaptureEnumerateA@8  @7
+    DirectSoundCaptureEnumerateW = proxy_DirectSoundCaptureEnumerateW@8  @8
+    GetDeviceID                  = proxy_GetDeviceID@8                   @9
+    DirectSoundFullDuplexCreate  = proxy_DirectSoundFullDuplexCreate@40  @10
+    DirectSoundCreate8           = proxy_DirectSoundCreate8@12           @11
+    DirectSoundCaptureCreate8    = proxy_DirectSoundCaptureCreate8@12    @12

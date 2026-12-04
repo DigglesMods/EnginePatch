@@ -1,0 +1,12 @@
+{
+	"$schema" : "https://raw.githubusercontent.com/DigglesMods/EnginePatch/HEAD/.tools/schema/mod.schema.json",
+	"format" : 1,
+	"description" : "Values come from the mod settings: the mod manager replaces $print:VARIABLE when installing.",
+	"values" : {
+		"inventory.base" : "$print:BASE_SLOTS",
+		"transport.Holzkiepe" : "$print:BASKET_SLOTS",
+		"transport.Grosse_Holzkiepe" : "$print:BIG_BASKET_SLOTS",
+		"inventory.bothBasketsEmpty" : "$print:BASKET_SLOTS",
+		"inventory.bothBasketsFilled" : "$print:BIG_BASKET_SLOTS"
+	}
+}

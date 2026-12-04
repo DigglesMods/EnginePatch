@@ -1,0 +1,300 @@
+{
+	"$schema": "http://json-schema.org/draft-07/schema#",
+	"$id": "https://raw.githubusercontent.com/DigglesMods/EnginePatch/HEAD/.tools/schema/catalog.schema.json",
+	"title": "EnginePatch catalog",
+	"description": "Where engine values are located in Wiggles.exe / Diggles.exe (format 1).",
+	"type": "object",
+	"required": [
+		"format",
+		"values"
+	],
+	"properties": {
+		"$schema": {
+			"type": "string"
+		},
+		"format": {
+			"const": 1
+		},
+		"description": {
+			"type": "string"
+		},
+		"values": {
+			"type": "array",
+			"items": {
+				"$ref": "#/definitions/entry"
+			}
+		}
+	},
+	"definitions": {
+		"entry": {
+			"type": "object",
+			"required": [
+				"id",
+				"type",
+				"vanilla"
+			],
+			"anyOf": [
+				{
+					"required": [
+						"locate"
+					]
+				},
+				{
+					"required": [
+						"builds"
+					]
+				}
+			],
+			"properties": {
+				"id": {
+					"type": "string",
+					"pattern": "^[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+$",
+					"description": "Unique name (max. 63 characters), e.g. transport.Schubkarren. Entries of mods start with the mod name: MyMod.something.",
+					"maxLength": 63
+				},
+				"description": {
+					"type": "string"
+				},
+				"type": {
+					"enum": [
+						"int32",
+						"int8",
+						"cstring"
+					],
+					"description": "int32 = 4-byte number, int8 = 1-byte signed number (-128..127), cstring = zero-terminated text in the exe (8-bit, \\u00XX = one byte). A new cstring may be longer only if zero bytes follow the original text."
+				},
+				"vanilla": {
+					"type": [
+						"integer",
+						"string"
+					],
+					"description": "Original value; checked before anything is written."
+				},
+				"locate": {
+					"$ref": "#/definitions/locate"
+				},
+				"builds": {
+					"type": "object",
+					"description": "Fixed address per exe, used if \"locate\" fails or is missing (add \"builds\" to \"require\" in mod files). Key: exe id TimeDateStamp_EntryPoint, shown in the 'exe ...' line of enginepatch.log and by locate.py.",
+					"propertyNames": {
+						"pattern": "^[0-9A-Fa-f]{8}_[0-9A-Fa-f]{8}$"
+					},
+					"maxProperties": 8,
+					"additionalProperties": {
+						"type": "object",
+						"required": [
+							"rva"
+						],
+						"properties": {
+							"rva": {
+								"description": "Address relative to the exe start (not a file offset), e.g. \"0x1CDEA8\".",
+								"oneOf": [
+									{
+										"type": "integer",
+										"minimum": 1
+									},
+									{
+										"type": "string",
+										"pattern": "^0[xX][0-9A-Fa-f]+$"
+									}
+								]
+							},
+							"exe": {
+								"type": "string",
+								"description": "Free text, which exe this is."
+							}
+						},
+						"additionalProperties": false
+					}
+				},
+				"check": {
+					"type": "object",
+					"description": "Conditions for writing. An unknown check makes the value never apply.",
+					"properties": {
+						"tgaPixels": {
+							"type": "object",
+							"description": "All matching TGA files need width*height == the new value.",
+							"required": [
+								"dir",
+								"files"
+							],
+							"properties": {
+								"dir": {
+									"type": "string"
+								},
+								"files": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"minItems": 1,
+									"maxItems": 4
+								}
+							},
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"allOf": [
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "cstring"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"vanilla": {
+								"type": "string"
+							},
+							"locate": {
+								"not": {
+									"anyOf": [
+										{
+											"required": [
+												"window"
+											]
+										},
+										{
+											"required": [
+												"patterns"
+											]
+										},
+										{
+											"required": [
+												"xref"
+											]
+										},
+										{
+											"required": [
+												"occurrence"
+											]
+										}
+									]
+								},
+								"description": "For cstring only \"anchor\" is used: the anchor string itself is replaced."
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"const": "int8"
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"vanilla": {
+								"type": "integer",
+								"minimum": -128,
+								"maximum": 127
+							}
+						}
+					}
+				},
+				{
+					"if": {
+						"properties": {
+							"type": {
+								"enum": [
+									"int32",
+									"int8"
+								]
+							}
+						}
+					},
+					"then": {
+						"properties": {
+							"vanilla": {
+								"type": "integer"
+							},
+							"locate": {
+								"required": [
+									"anchor",
+									"window",
+									"patterns"
+								]
+							}
+						}
+					}
+				}
+			]
+		},
+		"locate": {
+			"type": "object",
+			"required": [
+				"anchor"
+			],
+			"description": "anchor string -> code reference to it -> byte pattern in the window behind the reference.",
+			"properties": {
+				"anchor": {
+					"type": "string",
+					"description": "A text that exists exactly once in the exe as a whole zero-terminated string (not only as part of a longer one).",
+					"maxLength": 255
+				},
+				"xref": {
+					"description": "Which code reference to the anchor address, in address order: \"last\" (default), \"first\" (= 0) or an index from 0. locate.py --anchor lists them.",
+					"oneOf": [
+						{
+							"enum": [
+								"last",
+								"first"
+							]
+						},
+						{
+							"type": "integer",
+							"minimum": 0
+						}
+					]
+				},
+				"window": {
+					"type": "array",
+					"description": "[from, to): byte range that is searched, counted from the END of the 4-byte reference (reference address + 4). Negative values search before it.",
+					"items": {
+						"type": "integer"
+					},
+					"minItems": 2,
+					"maxItems": 2
+				},
+				"patterns": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 4,
+					"items": {
+						"type": "object",
+						"required": [
+							"bytes",
+							"at"
+						],
+						"properties": {
+							"bytes": {
+								"type": "string",
+								"pattern": "^[ \t]*([0-9A-Fa-f?]{2})([ \t]+[0-9A-Fa-f?]{2}){0,63}[ \t]*$",
+								"description": "Hex bytes separated by spaces, two characters each, max. 64 bytes: ?? = any byte, 4? = any low half-byte, ?4 = any high half-byte."
+							},
+							"at": {
+								"type": "integer",
+								"minimum": 0,
+								"description": "Offset of the value from the start of the pattern (in bytes)."
+							}
+						},
+						"additionalProperties": false
+					},
+					"description": "Up to 4 alternative patterns (e.g. one for the CD exe, one for Steam/GOG). All matches of all patterns in the window are counted together."
+				},
+				"occurrence": {
+					"type": "integer",
+					"minimum": 1,
+					"description": "Take the n-th match (add \"occurrence\" to \"require\" in mod files). Without it the patterns must match exactly once in the window."
+				}
+			},
+			"additionalProperties": false
+		}
+	}
+}

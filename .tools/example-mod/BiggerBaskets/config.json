@@ -1,0 +1,38 @@
+{
+	"version" : "1.0",
+	"author" : "Example",
+
+	"name" :  {
+		"en" : "Bigger baskets (EnginePatch example)",
+		"de" : "Größere Kiepen (EnginePatch-Beispiel)"
+	},
+	"description" : {
+		"en" : "Example for EnginePatch: inventory sizes are set in the mod settings.",
+		"de" : "Beispiel für EnginePatch: Inventargrößen werden in den Mod-Einstellungen festgelegt."
+	},
+
+	"settings" : [
+		{
+			"id" : "BASE_SLOTS",
+			"type" : "int", "default" : 6, "min" : 1, "max" : 20,
+			"name" : { "en" : "Inventory slots of a gnome", "de" : "Inventarplätze eines Zwergs" },
+			"description" : { "en" : "Without transport item (vanilla 6)", "de" : "Ohne Transportgegenstand (Original 6)" }
+		},
+		{
+			"id" : "BASKET_SLOTS",
+			"type" : "int", "default" : 4, "min" : 0, "max" : 30,
+			"name" : { "en" : "Extra slots of the small basket", "de" : "Zusätzliche Plätze der Holzkiepe" },
+			"description" : { "en" : "Vanilla 4", "de" : "Original 4" }
+		},
+		{
+			"id" : "BIG_BASKET_SLOTS",
+			"type" : "int", "default" : 8, "min" : 0, "max" : 30,
+			"name" : { "en" : "Extra slots of the big basket", "de" : "Zusätzliche Plätze der großen Holzkiepe" },
+			"description" : { "en" : "Vanilla 8", "de" : "Original 8" }
+		}
+	],
+
+	"dependencies" : [
+		{ "id" : "EnginePatch" }
+	]
+}

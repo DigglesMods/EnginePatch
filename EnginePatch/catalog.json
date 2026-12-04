@@ -1,0 +1,92 @@
+{
+	"$schema" : "https://raw.githubusercontent.com/DigglesMods/EnginePatch/HEAD/.tools/schema/catalog.schema.json",
+	"format" : 1,
+	"description" : "Where the engine values are located. Works for Wiggles CD 1.0.844 and Diggles Steam/GOG 2020.",
+
+	"values" : [
+		{
+			"id" : "ground.maskPixels",
+			"description" : "Pixel count of the ground transition blend (64x64). Must equal width*height of all gnd_/msk_ textures.",
+			"type" : "int32",
+			"vanilla" : 4096,
+			"locate" : {
+				"anchor" : "ground/Msk_%c%c%c%c01.tga", "xref" : "last", "window" : [0, 1024],
+				"patterns" : [
+					{ "bytes" : "C7 44 24 ?? 00 10 00 00", "at" : 4 },
+					{ "bytes" : "C7 45 ?? 00 10 00 00", "at" : 3 }
+				]
+			},
+			"check" : {
+				"tgaPixels" : { "dir" : "Data/Ground", "files" : ["gnd_*.tga", "msk_*.tga"] }
+			}
+		},
+		{
+			"id" : "transport.Holzkiepe",
+			"description" : "Extra inventory slots of the small basket",
+			"type" : "int32",
+			"vanilla" : 4,
+			"locate" : { "anchor" : "Holzkiepe", "xref" : "last", "window" : [0, 160], "patterns" : [ { "bytes" : "C7 4? ?? ?? 00 00 00", "at" : 3 } ], "occurrence" : 1 }
+		},
+		{
+			"id" : "transport.Grosse_Holzkiepe",
+			"description" : "Extra inventory slots of the big basket",
+			"type" : "int32",
+			"vanilla" : 8,
+			"locate" : { "anchor" : "Grosse_Holzkiepe", "xref" : "last", "window" : [0, 160], "patterns" : [ { "bytes" : "C7 4? ?? ?? 00 00 00", "at" : 3 } ], "occurrence" : 1 }
+		},
+		{
+			"id" : "transport.Schubkarren",
+			"description" : "Extra inventory slots of the wheelbarrow",
+			"type" : "int32",
+			"vanilla" : 6,
+			"locate" : { "anchor" : "Schubkarren", "xref" : "last", "window" : [0, 160], "patterns" : [ { "bytes" : "C7 4? ?? ?? 00 00 00", "at" : 3 } ], "occurrence" : 1 }
+		},
+		{
+			"id" : "transport.Hamsterkarren",
+			"description" : "Extra inventory slots of the hamster cart (only effective together with fix.hamsterkarrenName)",
+			"type" : "int32",
+			"vanilla" : 6,
+			"locate" : { "anchor" : "Hamsterkaren", "xref" : "last", "window" : [0, 160], "patterns" : [ { "bytes" : "C7 4? ?? ?? 00 00 00", "at" : 3 } ], "occurrence" : 1 }
+		},
+		{
+			"id" : "fix.hamsterkarrenName",
+			"description" : "Vanilla typo: the capacity table says Hamsterkaren, the class is Hamsterkarren, so the cart gives no extra slots. Set to \"Hamsterkarren\".",
+			"type" : "cstring",
+			"vanilla" : "Hamsterkaren",
+			"locate" : { "anchor" : "Hamsterkaren" }
+		},
+		{
+			"id" : "inventory.base",
+			"description" : "Inventory slots of a gnome without transport item (no signature possible, fixed address per exe)",
+			"type" : "int32",
+			"vanilla" : 6,
+			"builds" : {
+				"3BE946EA_00336F33" : { "rva" : "0xE00CA", "exe" : "Wiggles CD 1.0.844" },
+				"5FE4FAC3_002CF39B" : { "rva" : "0x1CDEA8", "exe" : "Diggles Steam 2020" },
+				"5FE4ED75_002CF39B" : { "rva" : "0x1CDEA8", "exe" : "Diggles GOG 2020" }
+			}
+		},
+		{
+			"id" : "inventory.bothBasketsFilled",
+			"description" : "Slots removed when both baskets are carried and the small one is not empty (hard-coded = big basket value)",
+			"type" : "int8",
+			"vanilla" : 8,
+			"builds" : {
+				"3BE946EA_00336F33" : { "rva" : "0xE0136", "exe" : "Wiggles CD 1.0.844" },
+				"5FE4FAC3_002CF39B" : { "rva" : "0x1CDFF4", "exe" : "Diggles Steam 2020" },
+				"5FE4ED75_002CF39B" : { "rva" : "0x1CDFF4", "exe" : "Diggles GOG 2020" }
+			}
+		},
+		{
+			"id" : "inventory.bothBasketsEmpty",
+			"description" : "Slots removed when both baskets are carried and the small one is empty (hard-coded = small basket value)",
+			"type" : "int8",
+			"vanilla" : 4,
+			"builds" : {
+				"3BE946EA_00336F33" : { "rva" : "0xE0142", "exe" : "Wiggles CD 1.0.844" },
+				"5FE4FAC3_002CF39B" : { "rva" : "0x1CDFFE", "exe" : "Diggles Steam 2020" },
+				"5FE4ED75_002CF39B" : { "rva" : "0x1CDFFE", "exe" : "Diggles GOG 2020" }
+			}
+		}
+	]
+}
