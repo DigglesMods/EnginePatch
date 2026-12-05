@@ -36,6 +36,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 /* ------------------------------------------------------------------ log */
 static FILE *g_log;
@@ -584,6 +585,17 @@ static void resolve(Entry *e) {
 }
 
 /* ---------------------------------------------------------------- checks */
+/* case-insensitive wildcard match (* and ?) on the long file name. FindFirstFile alone is not enough: it also
+   matches the 8.3 short name, so "*.tga" finds "gnd_a01.tga_copy" (short name GND_A0~1.TGA), e.g. the
+   backups the mod manager keeps next to replaced files. */
+static int wild_match(const char *p, const char *s) {
+    if (!*p) return !*s;
+    if (*p == '*') return wild_match(p + 1, s) || (*s && wild_match(p, s + 1));
+    if (!*s) return 0;
+    if (*p != '?' && tolower((unsigned char)*p) != tolower((unsigned char)*s)) return 0;
+    return wild_match(p + 1, s + 1);
+}
+
 /* every TGA matching dir\glob must have width*height == want; returns 1 if ok */
 static int check_tga_pixels(const Check *c, long want) {
     char pattern[MAX_PATH], rel[256], file[MAX_PATH];
@@ -600,6 +612,7 @@ static int check_tga_pixels(const Check *c, long want) {
             FILE *f;
             long px;
             if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+            if (!wild_match(c->glob[g], fd.cFileName)) continue;
             snprintf(rel, sizeof rel, "%s\\%s", c->dir, fd.cFileName);
             game_path(rel, file, sizeof file);
             f = fopen(file, "rb");
